@@ -6,7 +6,7 @@
   <p><strong>Realistic Top-Down Procedural IK Geckos with Live Webpage Color Camouflage &amp; DOM Ledge Climbing</strong></p>
 
   <p>
-    <a href="#-quick-download--installation-1-minute"><img src="https://img.shields.io/badge/Download-Latest_Release_(v1.0.0)-2ee07a?style=for-the-badge&logo=googlechrome&logoColor=0b1116" alt="Download Latest Release" /></a>
+    <a href="#-quick-download--installation-1-minute"><img src="https://img.shields.io/badge/Download-Latest_Release_(v1.0)-2ee07a?style=for-the-badge&logo=googlechrome&logoColor=0b1116" alt="Download Latest Release" /></a>
     <img src="https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge&logo=chromewebstore&logoColor=white" alt="Manifest V3" />
     <img src="https://img.shields.io/badge/Engine-2--Bone_Analytical_IK-f59e0b?style=for-the-badge" alt="2-Bone Analytical IK" />
     <img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" />
@@ -22,7 +22,7 @@
 
 ## ✨ Overview
 
-**Chameleon DOM** is a lightweight, high-craft **Manifest V3 Chrome Extension** that brings active webpages to life with realistic, bird's-eye-view geckos. Powered by a custom **4-legged 2-bone analytical Inverse Kinematics (IK) solver**, an **18-segment articulated spine**, and **real-time CSS surface color sampling**, each gecko crawls across your screen, climbs over DOM cards and images, and blends seamlessly into light themes, dark mode, and colored banners—**without ever blocking a single click, scroll, or text selection**.
+**Chameleon DOM** is a lightweight, high-craft **Manifest V3 Chrome Extension** that brings active webpages to life with realistic, bird's-eye-view geckos. Powered by a custom **4-legged 2-bone analytical Inverse Kinematics (IK) solver**, an **18-segment articulated spine**, and **real-time CSS surface color sampling**, each gecko crawls across your screen, climbs over DOM cards and images, and blends seamlessly into light themes, dark mode, and colored banners—**using a pointer-transparent canvas designed to preserve normal clicks, scrolling and selection**.
 
 ---
 
@@ -37,7 +37,7 @@ Want to try **Chameleon DOM** right now? No build tools or `npm install` require
 </div>
 
 1. **Download the Extension:**
-   - Click the [**Releases**](../../releases) tab on this GitHub page and download **`chameleon-dom-v1.0.0.zip`** (or click **`Code` → `Download ZIP`** at the top of this repository).
+   - Click the [**Releases**](../../releases) tab on this GitHub page and download **`chameleon-dom-v1.0.0.zip`** from the existing v1.0 release (or click **`Code` → `Download ZIP`** to use the tracked source files; no build required).
 2. **Extract the Folder:**
    - Unzip the downloaded archive on your computer so you have the folder containing `manifest.json`.
 3. **Open Browser Extensions:**
@@ -47,7 +47,7 @@ Want to try **Chameleon DOM** right now? No build tools or `npm install` require
 5. **Load Unpacked:**
    - Click the **Load unpacked** button in the top-left corner and select the extracted **`chameleon-dom`** folder.
 6. **Enjoy!**
-   - Open any website and watch your geckos crawl, climb DOM ledges, and camouflage in real time. Pin the **Chameleon DOM** icon in your toolbar to customize skins, count, speed, and cursor reactions anytime.
+   - Open an ordinary webpage that permits content scripts and watch your geckos crawl, climb DOM ledges, and camouflage in real time. Pin the **Chameleon DOM** icon in your toolbar to customize skins, count, speed, and cursor reactions anytime.
 
 ---
 
@@ -119,14 +119,14 @@ Every setting is persisted in `chrome.storage.local` and synced instantaneously 
   - Smooth quadratic Bezier body contour from snout tip (`segment 0`) through neck, ribcage, and pelvis down to a whip-thin tail tip (`segment 17`).
   - Coupled lateral S-wave spine undulation, shoulder/hip girdle sway, gentle ribcage breathing expansion (`segments 5–7`), and quick `160ms` forked pink tongue flicks when pausing.
 - **Throttled DOM Ledge &amp; Perch Scanner:**
-  - Scans visible `img, button, article, [role="button"], h1, h2` elements every `~1.5s` (and debounced on scroll/resize) with zero impact on 60 FPS rendering.
+  - Scans visible `img, button, article, [role="button"], h1, h2` elements every `~1.5s` (and debounced on scroll/resize) with throttling to limit scanning cost; frame rate depends on the page, hardware and gecko count.
   - Geckos climb onto element borders (increasing body elevation shadow) or pause on top of images to bask.
 - **3 Cursor Awareness Modes:**
   - **Curious:** Pauses, tilts its head toward your resting cursor, tracks its eyes, and crawls closer to inspect and flick its tongue.
   - **Shy:** Scurries rapidly away (`2.25x` speed) with accelerated IK stride cycles when the cursor approaches.
   - **Ignore:** Explores the webpage and DOM ledges independently.
 - **Zero Page Interference:**
-  - Mounted inside an isolated **Shadow DOM** host (`#chameleon-dom-shadow-host`) with `position: fixed`, `pointer-events: none`, and `z-index: 2147483647`. Site CSS cannot affect the canvas, and `requestAnimationFrame` automatically pauses when the tab is hidden (`document.hidden`).
+  - Mounted inside an isolated **Shadow DOM** host (`#chameleon-dom-shadow-host`) with `position: fixed`, `pointer-events: none`, and `z-index: 2147483647`. Shadow DOM isolates most page styles from the canvas, and `requestAnimationFrame` automatically pauses when the tab is hidden (`document.hidden`).
 
 ---
 
@@ -153,16 +153,15 @@ chameleon-dom/
 
 ---
 
-## 🚀 Publishing Your Official GitHub Release (For Repo Maintainers)
+The v1.0 release ZIP contains all manifest-referenced scripts, icons and popup, and its JavaScript matches the tracked source.
 
-To make the one-click download button work for your users on GitHub:
-1. Push all files in this repository (`manifest.json`, `content.js`, `popup.html`, `popup.css`, `popup.js`, `icons/`, `screenshots/`, `README.md`, `LICENSE`) to your GitHub repository.
-2. On your GitHub repository page, click **Releases** → **Draft a new release**.
-3. Create a tag named **`v1.0.0`** and title the release **`Chameleon DOM v1.0.0 — Official Release`**.
-4. Drag and drop **`chameleon-dom-v1.0.0.zip`** (included in the `releases/` folder of the bundle) into the release binaries box and click **Publish release**.
+## Permissions, performance and development
 
----
+- `storage` saves options in browser-local storage. `activeTab` identifies the current hostname when the popup opens. The content script matches `<all_urls>` so the overlay can work across ordinary websites.
+- The engine samples computed CSS colors and element bounds locally; it does not capture page screenshots or send webpage text to a model. No external analytics calls were found in the inspected scripts.
+- Browser-internal pages and restricted websites do not support normal extension content scripts. CSS color sampling is not pixel-level image or gradient matching. Complex pages, low-powered devices and higher gecko counts may reduce frame rate.
+- Development: load the tracked root folder, open a test webpage with light and dark sections, change the gecko setting and per-domain pause in the popup, and confirm page clicks still work. After code changes, reload the extension and refresh the test page. `node --check content.js` and `node --check popup.js` provide syntax checks.
 
 ## 📄 License
 
-Released under the [MIT License](LICENSE). Free to use, modify, and distribute.
+Released under the [MIT License](LICENSE). Existing contributor attribution is preserved.
