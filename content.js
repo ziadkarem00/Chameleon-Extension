@@ -8,6 +8,7 @@
   if (window.__CHAMELEON_DOM_INITIALIZED__) return;
   window.__CHAMELEON_DOM_INITIALIZED__ = true;
 
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const HOST_ID = 'chameleon-dom-shadow-host';
 
   const DEFAULT_SETTINGS = {
@@ -183,7 +184,7 @@
   let lastLedgeScan = 0;
 
   function scanDomLedges() {
-    if (!settings.ledgeClimbing) {
+    if (!isActiveOnCurrentPage() || !settings.ledgeClimbing) {
       domLedges = [];
       return;
     }
@@ -1155,7 +1156,7 @@
   }
 
   function isActiveOnCurrentPage() {
-    if (!settings.enabled) return false;
+    if (document.hidden || motion.matches || !settings.enabled) return false;
     if (settings.pausedDomains && settings.pausedDomains[currentHostname]) return false;
     return true;
   }
@@ -1259,8 +1260,9 @@
   }
 
   function updateLoopState() {
-    syncGeckoCount();
-    if (!document.hidden && isActiveOnCurrentPage()) {
+    if (isActiveOnCurrentPage()) {
+      syncGeckoCount();
+      resizeCanvas();
       ensureShadowCanvas();
       if (hostEl) hostEl.style.display = 'block';
       if (!rafId) {
@@ -1268,6 +1270,9 @@
         rafId = window.requestAnimationFrame(tick);
       }
     } else {
+      clearTimeout(scrollScanTimeout);
+      scrollScanTimeout = null;
+      domLedges = [];
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
@@ -1280,7 +1285,9 @@
   }
 
   // Event Listeners (passive, zero interference with page scrolling or clicking)
+  motion.addEventListener('change', updateLoopState);
   window.addEventListener('mousemove', (e) => {
+    if (!isActiveOnCurrentPage()) return;
     const now = performance.now();
     const dt = Math.max(8, now - (cursor.lastMoveTime || now - 16));
     const dx = e.clientX - cursor.x;
@@ -1296,7 +1303,7 @@
 
   let scrollScanTimeout = null;
   const triggerThrottledScan = () => {
-    if (scrollScanTimeout) return;
+    if (!isActiveOnCurrentPage() || scrollScanTimeout) return;
     scrollScanTimeout = setTimeout(() => {
       scrollScanTimeout = null;
       lastLedgeScan = performance.now();
@@ -1305,6 +1312,7 @@
   };
 
   window.addEventListener('resize', () => {
+    if (!isActiveOnCurrentPage()) return;
     resizeCanvas();
     triggerThrottledScan();
   }, { passive: true });
